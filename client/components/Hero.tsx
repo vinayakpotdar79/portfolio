@@ -1,0 +1,77 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { motion } from "framer-motion";
+import { profile } from "@/data/profile";
+import { HoverLetters, Magnetic } from "./Fx";
+
+const HeroScene = dynamic(() => import("./HeroScene"), {
+  ssr: false,
+  loading: () => <div className="h-full w-full bg-bg" />,
+});
+
+export default function Hero() {
+  const [first, last] = profile.name.split(" ");
+  return (
+    <section id="top" className="relative h-[100svh] min-h-[620px] overflow-hidden">
+      <div className="grid-bg absolute inset-0 opacity-60" />
+      {/* the scene is draggable: full 360° rotation */}
+      <div className="absolute inset-0 touch-pan-y" data-hover>
+        <HeroScene />
+      </div>
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bg via-transparent to-bg/30" />
+      <div className="pointer-events-none absolute inset-y-0 left-0 w-2/3 bg-gradient-to-r from-bg/80 to-transparent max-md:hidden" />
+
+      <div className="pointer-events-none relative z-10 mx-auto flex h-full max-w-6xl flex-col justify-end px-6 pb-14 md:pb-20">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="pointer-events-auto mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 font-mono text-xs text-accent"
+        >
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
+          </span>
+          open to opportunities
+        </motion.div>
+
+        <h1 className="pointer-events-auto w-fit overflow-hidden text-6xl font-semibold leading-[1.02] tracking-tight md:text-9xl">
+          <HoverLetters text={first} />
+          <br />
+          <HoverLetters text={last} className="text-gradient" />
+        </h1>
+
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1 }}
+          className="caret mt-5 max-w-xl text-lg text-muted"
+        >
+          {profile.role}. {profile.tagline}
+        </motion.p>
+
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.2 }}
+          className="pointer-events-auto mt-7 flex flex-wrap items-center gap-3 font-mono text-sm"
+        >
+          <Magnetic>
+            <a href="#projects" className="block rounded-full bg-accent px-6 py-3 font-medium text-black transition hover:shadow-[0_0_30px_var(--accent)]">
+              View projects →
+            </a>
+          </Magnetic>
+          <Magnetic>
+            <a href="#contact" className="glass block rounded-full px-6 py-3 transition hover:border-accent/60">
+              Contact me
+            </a>
+          </Magnetic>
+          <span className="ml-2 hidden items-center gap-2 text-xs text-muted md:flex">
+            <span className="inline-block animate-bounce">↻</span> drag the laptop to rotate
+          </span>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
