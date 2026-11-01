@@ -427,7 +427,6 @@ export function Contact() {
     ["github", profile.github],
     ["linkedin", profile.linkedin],
     ["email", `mailto:${profile.email}`],
-    ["phone", `tel:${profile.phone.replace(/\s/g, "")}`],
   ];
   return (
     <section id="contact" className="mx-auto max-w-4xl px-6 pb-16 pt-12 md:pt-16">

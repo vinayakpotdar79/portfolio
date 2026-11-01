@@ -133,18 +133,25 @@ function Terminal() {
       }
       if (e.key === "Escape") setOpen(false);
     };
+    const toggle = () => setOpen((o) => !o);
     window.addEventListener("keydown", k);
-    return () => window.removeEventListener("keydown", k);
+    window.addEventListener("toggle-terminal", toggle);
+    return () => {
+      window.removeEventListener("keydown", k);
+      window.removeEventListener("toggle-terminal", toggle);
+    };
   }, []);
 
-  useEffect(() => end.current?.scrollIntoView(), [lines, open]);
+  useEffect(() => {
+    end.current?.scrollIntoView();
+  }, [lines, open]);
 
   const exec = (raw: string) => {
     const [cmd, ...args] = raw.trim().split(/\s+/);
     const out: string[] = [`$ ${raw}`];
     switch (cmd) {
       case "help":
-        out.push("help  whoami  projects  open <slug>  goto <section>  accent <cyan|green|pink|violet>  sudo hire-me  clear  exit");
+        out.push("help  whoami  projects  open <slug>(Kavachx)   goto <section>  accent <cyan|green|pink|violet>  sudo hire-me  clear  exit");
         break;
       case "whoami":
         out.push(`${profile.name}, ${profile.role} @ ${profile.location}`, profile.tagline);

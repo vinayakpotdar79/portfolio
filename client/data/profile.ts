@@ -5,7 +5,6 @@ export const profile = {
   tagline: "Everything can be coded right? Let's code then.",
   location: "Worli, Mumbai",
   email: "vinayakpotdar7977@gmail.com",
-  phone: "+91 98191 21547",
   github: "https://github.com/vinayakpotdar79",
   linkedin: "https://www.linkedin.com/in/vinayak-potdar-917a7231b/",
   resume: "/resume.pdf", // drop resume.pdf into /public
@@ -17,8 +16,8 @@ export const profile = {
   stats: [
     { value: 700, suffix: "+", label: "platform users served" },
     { value: 8.84, suffix: "", label: "CGPA (third year)" },
-    { value: 3, suffix: "", label: "national awards" },
-    { value: 4, suffix: "", label: "shipped projects" },
+    // { value: 3, suffix: "", label: "national awards" },
+    // { value: 3, suffix: "", label: "shipped projects" },
   ],
   education: {
     school: "Vidyavardhini's College of Engineering and Technology",

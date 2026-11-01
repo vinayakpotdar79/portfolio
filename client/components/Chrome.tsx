@@ -167,7 +167,9 @@ export function SoundFx() {
 
 function SoundToggle() {
   const [on, setOn] = useState(true);
-  useEffect(() => setOn(sfx.sfxEnabled()), []);
+  useEffect(() => {
+    setOn(sfx.sfxEnabled());
+  }, []);
   return (
     <button
       onClick={() => {
@@ -239,8 +241,16 @@ export function Nav() {
           </a>
         ))}
         <button
+          onClick={() => window.dispatchEvent(new Event("toggle-terminal"))}
+          aria-label="Open terminal"
+          title="Open terminal ( ` )"
+          className="ml-1 rounded-full border border-white/10 px-3 py-1.5 text-muted transition hover:border-accent/50 hover:text-accent"
+        >
+          &gt;_
+        </button>
+        <button
           onClick={() => window.dispatchEvent(new Event("open-palette"))}
-          className="ml-1 hidden rounded-full border border-white/10 px-3 py-1.5 text-muted hover:text-fg sm:block"
+          className="hidden rounded-full border border-white/10 px-3 py-1.5 text-muted hover:text-fg sm:block"
         >
           Ctrl K
         </button>
