@@ -3,10 +3,10 @@ export const profile = {
   handle: "vinayakpotdar79",
   role: "Full-Stack Developer",
   tagline: "Everything can be coded right? Let's code then.",
-  location: "Worli, Mumbai",
   email: "vinayakpotdar7977@gmail.com",
   github: "https://github.com/vinayakpotdar79",
   linkedin: "https://www.linkedin.com/in/vinayak-potdar-917a7231b/",
+  leetcode: "https://leetcode.com/u/vinayakpotdar79",
   resume: "/resume.pdf", // drop resume.pdf into /public
   about: [
     "I'm a third-year IT student and Full Stack Developer Intern building production web platforms with Next.js, React, Node.js and PostgreSQL.",

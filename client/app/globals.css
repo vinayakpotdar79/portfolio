@@ -59,9 +59,10 @@ html { background: var(--bg); scroll-behavior: auto; }
 .marquee:hover { animation-play-state: paused; }
 @keyframes marquee { to { transform: translateX(-50%); } }
 
-.blob { position: fixed; border-radius: 9999px; filter: blur(110px); opacity: 0.16; pointer-events: none; z-index: 0; }
-.blob-a { width: 520px; height: 520px; background: var(--accent); top: 25%; left: -10%; animation: drift 18s ease-in-out infinite alternate; }
-.blob-b { width: 480px; height: 480px; background: var(--accent2); top: 55%; right: -10%; animation: drift 22s ease-in-out infinite alternate-reverse; }
+/* soft radial gradients instead of filter: blur() — same look, far cheaper to composite */
+.blob { position: fixed; border-radius: 9999px; opacity: 0.16; pointer-events: none; z-index: 0; will-change: transform; }
+.blob-a { width: 700px; height: 700px; background: radial-gradient(closest-side, var(--accent), transparent); top: 20%; left: -15%; animation: drift 18s ease-in-out infinite alternate; }
+.blob-b { width: 660px; height: 660px; background: radial-gradient(closest-side, var(--accent2), transparent); top: 50%; right: -15%; animation: drift 22s ease-in-out infinite alternate-reverse; }
 @keyframes drift { to { transform: translate(80px, -60px) scale(1.2); } }
 main > section, main > div:not(.fixed):not(.blob) { position: relative; z-index: 1; }
 

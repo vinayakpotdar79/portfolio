@@ -46,19 +46,24 @@ export function Cursor() {
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     document.body.classList.add("has-cursor");
     let x = 0, y = 0, rx = 0, ry = 0, raf = 0, big = false;
+    let target: HTMLElement | null = null;
+    // Cheap work only in the event; layout reads are deferred to the frame loop.
     const move = (e: MouseEvent) => {
       x = e.clientX;
       y = e.clientY;
-      const t = e.target as HTMLElement;
-      big = !!t?.closest("a,button,[data-hover]");
-      const s = t?.closest<HTMLElement>(".spot");
-      if (s) {
-        const r = s.getBoundingClientRect();
-        s.style.setProperty("--mx", `${e.clientX - r.left}px`);
-        s.style.setProperty("--my", `${e.clientY - r.top}px`);
-      }
+      target = e.target as HTMLElement;
     };
     const loop = () => {
+      if (target) {
+        big = !!target.closest?.("a,button,[data-hover]");
+        const s = target.closest?.<HTMLElement>(".spot");
+        if (s) {
+          const r = s.getBoundingClientRect();
+          s.style.setProperty("--mx", `${x - r.left}px`);
+          s.style.setProperty("--my", `${y - r.top}px`);
+        }
+        target = null;
+      }
       rx += (x - rx) * 0.18;
       ry += (y - ry) * 0.18;
       if (dot.current) dot.current.style.transform = `translate(${x - 3}px,${y - 3}px)`;

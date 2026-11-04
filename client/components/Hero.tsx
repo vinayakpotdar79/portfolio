@@ -4,6 +4,13 @@ import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import { profile } from "@/data/profile";
 import { HoverLetters, Magnetic } from "./Fx";
+import { GithubIcon, LeetcodeIcon, LinkedinIcon } from "./Icons";
+
+const SOCIALS = [
+  { label: "GitHub", href: profile.github, Icon: GithubIcon },
+  { label: "LinkedIn", href: profile.linkedin, Icon: LinkedinIcon },
+  { label: "LeetCode", href: profile.leetcode, Icon: LeetcodeIcon },
+];
 
 const HeroScene = dynamic(() => import("./HeroScene"), {
   ssr: false,
@@ -67,6 +74,22 @@ export default function Hero() {
               Contact me
             </a>
           </Magnetic>
+          <span className="flex items-center gap-2 md:ml-2">
+            {SOCIALS.map(({ label, href, Icon }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={label}
+                title={label}
+                data-hover
+                className="glass flex h-11 w-11 items-center justify-center rounded-full text-muted transition hover:-translate-y-0.5 hover:border-accent/60 hover:text-accent"
+              >
+                <Icon className="h-5 w-5" />
+              </a>
+            ))}
+          </span>
           <span className="ml-2 hidden items-center gap-2 text-xs text-muted md:flex">
             <span className="inline-block animate-bounce">↻</span> drag the laptop to rotate
           </span>

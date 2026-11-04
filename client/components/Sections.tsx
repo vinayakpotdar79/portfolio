@@ -6,6 +6,7 @@ import { profile } from "@/data/profile";
 import { projects, type Project } from "@/data/projects";
 import { CountUp, Scramble } from "./Fx";
 import * as sfx from "@/lib/sfx";
+import { GithubIcon, LeetcodeIcon, LinkedinIcon, MailIcon } from "./Icons";
 
 function Window({ title, children, className = "" }: { title: string; children: React.ReactNode; className?: string }) {
   return (
@@ -423,28 +424,91 @@ export function Projects() {
 }
 
 export function Contact() {
-  const rows = [
-    ["github", profile.github],
-    ["linkedin", profile.linkedin],
-    ["email", `mailto:${profile.email}`],
+  const links = [
+    { name: "GitHub", handle: `@${profile.handle}`, href: profile.github, Icon: GithubIcon },
+    { name: "LinkedIn", handle: "Vinayak Potdar", href: profile.linkedin, Icon: LinkedinIcon },
+    { name: "LeetCode", handle: `@${profile.handle}`, href: profile.leetcode, Icon: LeetcodeIcon },
+    { name: "Email", handle: profile.email, href: `mailto:${profile.email}`, Icon: MailIcon },
   ];
+  const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setForm((f) => ({ ...f, [k]: e.target.value }));
+  const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
+  const send = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setStatus("sending");
+    // TODO: POST `form` to the contact API once the server is connected.
+    await new Promise((r) => setTimeout(r, 700));
+    setStatus("sent");
+    setForm({ name: "", email: "", message: "" });
+    setTimeout(() => setStatus("idle"), 5000);
+  };
+  const field =
+    "w-full rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2.5 font-sans text-sm text-fg outline-none transition placeholder:text-muted/60 focus:border-accent/60";
+
   return (
-    <section id="contact" className="mx-auto max-w-4xl px-6 pb-16 pt-12 md:pt-16">
+    <section id="contact" className="mx-auto max-w-6xl px-6 pb-16 pt-12 md:pt-16">
       <Heading n="06" title="Contact" />
-      <Window title="contact.sh">
-        <div className="space-y-3 p-6 font-mono text-sm">
-          <p className="text-muted"># Have an idea or an opening? Let's build it.</p>
-          {rows.map(([k, v]) => (
-            <p key={k}>
-              <span className="text-accent">$ open</span> {k}{" "}
-              <a href={v} target="_blank" rel="noreferrer" className="text-fg underline decoration-accent/40 underline-offset-4 hover:decoration-accent">
-                {v.replace("mailto:", "").replace("https://", "").replace("tel:", "")}
+      <div className="grid gap-6 md:grid-cols-5">
+        <div className="space-y-4 md:col-span-2">
+          <p className="text-muted">
+            Have an idea, an internship, or an opening? I usually reply within a day. Reach out on any of these, or send a message.
+          </p>
+          <div className="grid gap-3">
+            {links.map((l) => (
+              <a
+                key={l.name}
+                href={l.href}
+                target={l.href.startsWith("mailto:") ? undefined : "_blank"}
+                rel="noreferrer"
+                data-hover
+                className="glass spot group flex items-center gap-4 rounded-xl px-4 py-3 transition hover:border-accent/50"
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-accent/30 bg-accent/10 font-mono text-sm text-accent">
+                  <l.Icon className="h-5 w-5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-medium">{l.name}</span>
+                  <span className="block truncate font-mono text-xs text-muted">{l.handle}</span>
+                </span>
+                <span className="text-muted transition group-hover:translate-x-0.5 group-hover:text-accent">↗</span>
               </a>
-            </p>
-          ))}
-          <p className="caret text-muted">$ sudo hire-me</p>
+            ))}
+          </div>
         </div>
-      </Window>
+
+        <Window title="send-message.sh" className="md:col-span-3">
+          <form onSubmit={send} className="space-y-4 p-6">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="block space-y-1.5 font-mono text-xs text-muted">
+                name
+                <input required value={form.name} onChange={set("name")} placeholder="Your name" className={field} />
+              </label>
+              <label className="block space-y-1.5 font-mono text-xs text-muted">
+                email
+                <input required type="email" value={form.email} onChange={set("email")} placeholder="you@example.com" className={field} />
+              </label>
+            </div>
+            <label className="block space-y-1.5 font-mono text-xs text-muted">
+              message
+              <textarea required rows={6} value={form.message} onChange={set("message")} placeholder="Tell me what you're building..." className={`${field} resize-none`} />
+            </label>
+            <button
+              type="submit"
+              disabled={status === "sending"}
+              data-hover
+              className="rounded-full border border-accent/50 bg-accent/15 px-6 py-2.5 font-mono text-sm text-accent transition hover:bg-accent/25"
+            >
+              {status === "sending" ? "$ sending..." : " send message"}
+            </button>
+            {status === "sent" && (
+              <p role="status" className="font-mono text-sm text-[#28c840]">
+                ✓ Message sent. Thanks for reaching out, I'll get back to you soon!
+              </p>
+            )}
+          </form>
+        </Window>
+      </div>
       <p className="mt-10 text-center font-mono text-xs text-muted">
         Press <kbd className="rounded border border-white/15 px-1.5">Ctrl K</kbd> for the command palette or{" "}
         <kbd className="rounded border border-white/15 px-1.5">`</kbd> for the terminal

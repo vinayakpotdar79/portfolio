@@ -26,6 +26,7 @@ const COMMANDS: Cmd[] = [
   { label: "Accent: violet", run: () => setAccent("violet") },
   { label: "Open GitHub", run: () => window.open(profile.github, "_blank") },
   { label: "Open LinkedIn", run: () => window.open(profile.linkedin, "_blank") },
+  { label: "Open LeetCode", run: () => window.open(profile.leetcode, "_blank") },
 ];
 
 function Palette() {
@@ -154,7 +155,7 @@ function Terminal() {
         out.push("help  whoami  projects  open <slug>(Kavachx)   goto <section>  accent <cyan|green|pink|violet>  sudo hire-me  clear  exit");
         break;
       case "whoami":
-        out.push(`${profile.name}, ${profile.role} @ ${profile.location}`, profile.tagline);
+        out.push(`${profile.name}, ${profile.role} `, profile.tagline);
         break;
       case "projects":
         projects.forEach((p) => out.push(`${p.slug.padEnd(16)} ${p.tagline}`));

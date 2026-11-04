@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Billboard, Float, OrbitControls, RoundedBox, Text } from "@react-three/drei";
 import { Bloom, EffectComposer } from "@react-three/postprocessing";
@@ -272,10 +272,23 @@ export default function HeroScene() {
     getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#8b9dff";
   const lowPower = navigator.hardwareConcurrency <= 4 || window.innerWidth < 768;
 
+  // Stop rendering entirely while the hero is scrolled out of view.
+  const wrap = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
+    <div ref={wrap} className="h-full w-full">
     <Canvas
+      frameloop={visible ? "always" : "never"}
       camera={{ position: [0, 1.6, 8.5], fov: 42 }}
-      dpr={lowPower ? 1 : [1, 1.75]}
+      dpr={lowPower ? 1 : [1, 1.25]}
       gl={{ antialias: !lowPower, powerPreference: "high-performance" }}
     >
       <color attach="background" args={[v("--bg", "#0e1117")]} />
@@ -291,5 +304,6 @@ export default function HeroScene() {
         </EffectComposer>
       )}
     </Canvas>
+    </div>
   );
 }

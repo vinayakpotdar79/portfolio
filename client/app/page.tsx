@@ -1,6 +1,7 @@
 import Hero from "@/components/Hero";
 import { About, Experience, Skills, Projects, Awards, Contact } from "@/components/Sections";
 import { Ambient, Boot, Cursor, Nav, ProgressBar, SmoothScroll, SoundFx } from "@/components/Chrome";
+import Footer from "@/components/Footer";
 import Console from "@/components/Console";
 import { Marquee } from "@/components/Fx";
 import { profile } from "@/data/profile";
@@ -24,6 +25,7 @@ export default function Home() {
       <Projects />
       <Awards />
       <Contact />
+      <Footer />
     </main>
   );
 }
