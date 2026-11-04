@@ -433,15 +433,24 @@ export function Contact() {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
-  const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatus("sending");
-    // TODO: POST `form` to the contact API once the server is connected.
-    await new Promise((r) => setTimeout(r, 700));
-    setStatus("sent");
-    setForm({ name: "", email: "", message: "" });
-    setTimeout(() => setStatus("idle"), 5000);
+    try {
+      const api = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+      const res = await fetch(`${api}/api/contact`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      setStatus("sent");
+      setForm({ name: "", email: "", message: "" });
+      setTimeout(() => setStatus("idle"), 5000);
+    } catch {
+      setStatus("error");
+    }
   };
   const field =
     "w-full rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2.5 font-sans text-sm text-fg outline-none transition placeholder:text-muted/60 focus:border-accent/60";
@@ -504,6 +513,11 @@ export function Contact() {
             {status === "sent" && (
               <p role="status" className="font-mono text-sm text-[#28c840]">
                 ✓ Message sent. Thanks for reaching out, I'll get back to you soon!
+              </p>
+            )}
+            {status === "error" && (
+              <p role="alert" className="font-mono text-sm text-[#ff5f57]">
+                ✗ Couldn't send your message. Please try again, or email me directly.
               </p>
             )}
           </form>
