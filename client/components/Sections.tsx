@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import Image from "next/image";
+import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { profile } from "@/data/profile";
 import { projects, type Project } from "@/data/projects";
 import { CountUp, Scramble } from "./Fx";
@@ -45,19 +46,88 @@ function Heading({ n, title }: { n: string; title: string }) {
   );
 }
 
+function Portrait() {
+  const ref = useRef<HTMLDivElement>(null);
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const rotateX = useSpring(useTransform(my, [-0.5, 0.5], [8, -8]), { stiffness: 150, damping: 18 });
+  const rotateY = useSpring(useTransform(mx, [-0.5, 0.5], [-8, 8]), { stiffness: 150, damping: 18 });
+
+  const onMove = (e: React.PointerEvent) => {
+    const r = ref.current!.getBoundingClientRect();
+    mx.set((e.clientX - r.left) / r.width - 0.5);
+    my.set((e.clientY - r.top) / r.height - 0.5);
+  };
+  const reset = () => {
+    mx.set(0);
+    my.set(0);
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-80px" }}
+      transition={{ duration: 0.6 }}
+      className="mx-auto w-full max-w-sm [perspective:1000px] md:col-span-4 md:max-w-none"
+    >
+      <motion.div
+        ref={ref}
+        onPointerMove={onMove}
+        onPointerLeave={reset}
+        style={{ rotateX, rotateY }}
+        data-hover
+        className="group relative rounded-2xl bg-gradient-to-br from-accent/70 via-accent/10 to-accent2/70 p-px shadow-[0_30px_80px_-20px_color-mix(in_srgb,var(--accent)_45%,transparent)]"
+      >
+        <div className="glass overflow-hidden rounded-2xl">
+          <div className="flex items-center gap-2 border-b border-white/5 px-4 py-2.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
+            <span className="ml-3 font-mono text-xs text-muted">~/me.jpg</span>
+          </div>
+          <div className="relative aspect-[4/5] overflow-hidden">
+            <Image
+              src="/me.jpg"
+              alt={`Portrait of ${profile.name}`}
+              fill
+              sizes="(min-width: 768px) 360px, 90vw"
+              className="object-cover transition duration-700 group-hover:scale-105"
+            />
+            {/* tint + fade so the bright photo sits inside the dark theme */}
+            <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/10 to-transparent" />
+            <div className="absolute inset-0 bg-accent/10 mix-blend-color transition duration-500 group-hover:opacity-0" />
+            {/* viewfinder corners */}
+            {["left-3 top-3 border-l-2 border-t-2", "right-3 top-3 border-r-2 border-t-2", "left-3 bottom-3 border-l-2 border-b-2", "right-3 bottom-3 border-r-2 border-b-2"].map((c) => (
+              <span key={c} className={`absolute h-5 w-5 border-accent/80 transition-all duration-500 group-hover:h-7 group-hover:w-7 ${c}`} />
+            ))}
+            <div className="absolute inset-x-5 bottom-5">
+              <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-accent">{profile.name}</p>
+              <p className="mt-1 text-lg font-semibold text-fg">{profile.role}</p>
+              <p className="mt-0.5 font-mono text-xs text-muted">📍 {profile.education.place}</p>
+            </div>
+          </div>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
+
 export function About() {
   return (
     <section id="about" className="mx-auto max-w-6xl px-6 py-12 md:py-16">
       <Heading n="01" title="About" />
-      <div className="grid gap-6 md:grid-cols-5">
-        <Window title="whoami.sh" className="md:col-span-3">
+      <div className="grid items-start gap-6 md:grid-cols-12">
+        <Portrait />
+        <div className="space-y-6 md:col-span-8">
+        <Window title="whoami.sh">
           <div className="space-y-4 p-6 text-lg leading-relaxed text-fg/90">
             {profile.about.map((p) => (
               <p key={p}>{p}</p>
             ))}
           </div>
         </Window>
-        <div className="grid grid-cols-2 gap-4 md:col-span-2">
+        <div className="grid grid-cols-2 gap-4">
           {profile.stats.map(({ value, suffix, label }, i) => (
             <motion.div
               key={label}
@@ -74,6 +144,7 @@ export function About() {
               <span className="mt-1 font-mono text-xs text-muted">{label}</span>
             </motion.div>
           ))}
+        </div>
         </div>
       </div>
     </section>

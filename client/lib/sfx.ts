@@ -8,13 +8,17 @@ let enabled = true;
 let lastTick = 0;
 
 try {
-  if (typeof window !== "undefined") enabled = localStorage.getItem("sfx") !== "off";
+  if (typeof window !== "undefined")
+    enabled = localStorage.getItem("sfx") !== "off";
 } catch {}
 
 function ac(): AudioContext | null {
   if (typeof window === "undefined" || !enabled) return null;
   if (!ctx) {
-    const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const Ctor =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext })
+        .webkitAudioContext;
     if (!Ctor) return null;
     ctx = new Ctor();
     master = ctx.createGain();
@@ -46,7 +50,21 @@ export function setSfxEnabled(on: boolean) {
 
 function tone(
   c: AudioContext,
-  { f, to, dur, type = "sine", vol = 0.2, at = 0 }: { f: number; to?: number; dur: number; type?: OscillatorType; vol?: number; at?: number }
+  {
+    f,
+    to,
+    dur,
+    type = "sine",
+    vol = 0.2,
+    at = 0,
+  }: {
+    f: number;
+    to?: number;
+    dur: number;
+    type?: OscillatorType;
+    vol?: number;
+    at?: number;
+  },
 ) {
   const t = c.currentTime + at;
   const o = c.createOscillator();
@@ -79,7 +97,13 @@ export function tick() {
   lastTick = now;
   const c = ac();
   if (!c) return;
-  tone(c, { f: 1800 + Math.random() * 300, to: 900, dur: 0.035, type: "square", vol: 0.12 });
+  tone(c, {
+    f: 1800 + Math.random() * 300,
+    to: 900,
+    dur: 0.035,
+    type: "square",
+    vol: 0.12,
+  });
 }
 
 /** Slightly firmer click for presses. */
@@ -100,7 +124,9 @@ export function blip(step = 0) {
 export function bootDone() {
   const c = ac();
   if (!c) return;
-  [440, 660, 880, 1320].forEach((f, i) => tone(c, { f, dur: 0.16, type: "triangle", vol: 0.3, at: i * 0.07 }));
+  [440, 660, 880, 1320].forEach((f, i) =>
+    tone(c, { f, dur: 0.16, type: "triangle", vol: 0.3, at: i * 0.07 }),
+  );
 }
 
 /** Filtered-noise sweep. up = opening, down = closing. */

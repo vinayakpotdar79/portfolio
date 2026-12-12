@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { profile } from "@/data/profile";
 import { HoverLetters, Magnetic } from "./Fx";
@@ -34,13 +35,35 @@ export default function Hero() {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="pointer-events-auto mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 font-mono text-xs text-accent"
+          className="pointer-events-auto mb-6 flex items-center gap-4"
         >
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
-          </span>
-          open to opportunities
+          {/* avatar with a slowly rotating accent ring */}
+          <a href="#about" data-hover aria-label="About me" className="group relative block h-16 w-16 shrink-0 md:h-20 md:w-20">
+            <span className="absolute -inset-[3px] animate-[spin_6s_linear_infinite] rounded-full bg-[conic-gradient(from_0deg,var(--accent),var(--accent2),transparent_70%,var(--accent))]" />
+            <span className="absolute inset-0 overflow-hidden rounded-full border-2 border-bg">
+              <Image
+                src="/me.jpg"
+                alt={`Portrait of ${profile.name}`}
+                fill
+                priority
+                sizes="80px"
+                className="object-cover object-[50%_22%] transition duration-500 group-hover:scale-110"
+              />
+            </span>
+            <span className="absolute bottom-0.5 right-0.5 h-3.5 w-3.5 rounded-full border-2 border-bg bg-[#28c840]" />
+          </a>
+          <div>
+            <p className="font-mono text-sm text-muted">
+              <span className="inline-block origin-[70%_70%] animate-[wave_2.4s_ease-in-out_infinite]">👋</span> hi, i&apos;m
+            </p>
+            <span className="mt-1 inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 font-mono text-xs text-accent">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
+              </span>
+              open to opportunities
+            </span>
+          </div>
         </motion.div>
 
         <h1 className="pointer-events-auto w-fit overflow-hidden text-6xl font-semibold leading-[1.02] tracking-tight md:text-9xl">
