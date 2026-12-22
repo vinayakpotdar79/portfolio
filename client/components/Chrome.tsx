@@ -223,9 +223,18 @@ export function Nav() {
     return () => io.disconnect();
   }, []);
 
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
   return (
     <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-4">
-      <nav className="glass flex items-center gap-1 rounded-full px-2 py-1.5 font-mono text-xs">
+      {/* Desktop / tablet */}
+      <nav className="glass hidden items-center gap-1 rounded-full px-2 py-1.5 font-mono text-xs md:flex">
         <a href="#top" className="px-3 py-1.5 text-accent">~/vp</a>
         {LINKS.map((l) => (
           <a
@@ -255,12 +264,62 @@ export function Nav() {
         </button>
         <button
           onClick={() => window.dispatchEvent(new Event("open-palette"))}
-          className="hidden rounded-full border border-white/10 px-3 py-1.5 text-muted hover:text-fg sm:block"
+          className="hidden rounded-full border border-white/10 px-3 py-1.5 text-muted hover:text-fg lg:block"
         >
           Ctrl K
         </button>
         <SoundToggle />
       </nav>
+
+      {/* Mobile */}
+      <nav className="glass flex w-full items-center justify-between rounded-full px-2 py-1.5 font-mono text-xs md:hidden">
+        <a href="#top" onClick={() => setOpen(false)} className="px-3 py-1.5 text-accent">~/vp</a>
+        <div className="flex items-center gap-1">
+          <button
+            onClick={() => window.dispatchEvent(new Event("toggle-terminal"))}
+            aria-label="Open terminal"
+            className="rounded-full border border-white/10 px-3 py-1.5 text-muted"
+          >
+            &gt;_
+          </button>
+          <SoundToggle />
+          <button
+            onClick={() => setOpen((v) => !v)}
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            className="ml-1 flex h-8 w-8 flex-col items-center justify-center gap-[5px] rounded-full border border-white/10"
+          >
+            <span className={`h-[2px] w-4 bg-current transition ${open ? "translate-y-[7px] rotate-45" : ""}`} />
+            <span className={`h-[2px] w-4 bg-current transition ${open ? "opacity-0" : ""}`} />
+            <span className={`h-[2px] w-4 bg-current transition ${open ? "-translate-y-[7px] -rotate-45" : ""}`} />
+          </button>
+        </div>
+      </nav>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2 }}
+            className="glass absolute inset-x-4 top-[4.5rem] flex flex-col rounded-3xl p-3 font-mono text-sm md:hidden"
+          >
+            {LINKS.map((l) => (
+              <a
+                key={l}
+                href={`#${l}`}
+                onClick={() => setOpen(false)}
+                className={`rounded-2xl px-4 py-3 ${
+                  active === l ? "bg-accent/15 text-accent" : "text-muted"
+                }`}
+              >
+                {l}
+              </a>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

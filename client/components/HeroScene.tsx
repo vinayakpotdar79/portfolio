@@ -906,8 +906,8 @@ export default function HeroScene() {
     getComputedStyle(document.documentElement)
       .getPropertyValue("--accent")
       .trim() || "#8b9dff";
-  const lowPower =
-    navigator.hardwareConcurrency <= 4 || window.innerWidth < 768;
+  const isMobile = window.innerWidth < 768;
+  const lowPower = navigator.hardwareConcurrency <= 4 || isMobile;
 
   // Stop rendering entirely while the hero is scrolled out of view.
   const wrap = useRef<HTMLDivElement>(null);
@@ -927,8 +927,8 @@ export default function HeroScene() {
       <Canvas
         frameloop={visible ? "always" : "never"}
         camera={{ position: [0, 1.6, 8.5], fov: 42 }}
-        dpr={lowPower ? 1 : [1, 1.5]}
-        gl={{ antialias: !lowPower, powerPreference: "high-performance" }}
+        dpr={isMobile ? [1.5, 2] : lowPower ? 1 : [1, 1.5]}
+        gl={{ antialias: !lowPower || isMobile, powerPreference: "high-performance" }}
       >
         <color attach="background" args={[v("--bg", "#0e1117")]} />
         <fog attach="fog" args={[v("--bg", "#0e1117"), 10, 22]} />
