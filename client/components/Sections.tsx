@@ -172,6 +172,9 @@ export function Experience() {
                   <div>
                     <h3 className="text-2xl font-semibold">{e.role}</h3>
                     <p className="text-accent">{e.company}</p>
+                    <a href={e.website} target="_blank" rel="noreferrer" className="font-mono text-xs text-muted transition hover:text-accent">
+                      {e.website.replace("https://", "")} ↗
+                    </a>
                   </div>
                   <span className="font-mono text-xs text-muted">{e.period}</span>
                 </div>
@@ -183,6 +186,14 @@ export function Experience() {
                     </li>
                   ))}
                 </ul>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {e.projects.map((p) => (
+                    <div key={p.name} className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                      <h4 className="font-semibold">{p.name}</h4>
+                      <p className="mt-1 text-sm text-muted">{p.summary}</p>
+                    </div>
+                  ))}
+                </div>
                 <div className="flex flex-wrap gap-2">
                   {e.stack.map((s) => (
                     <span key={s} className="rounded-md bg-accent/10 px-2.5 py-1 font-mono text-xs text-accent">

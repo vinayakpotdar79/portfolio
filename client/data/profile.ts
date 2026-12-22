@@ -9,9 +9,9 @@ export const profile = {
   leetcode: "https://leetcode.com/u/vinayakpotdar79",
   resume: "/resume.pdf", // drop resume.pdf into /public
   about: [
-    "I'm a third-year IT student and Full Stack Developer Intern building production web platforms with Next.js, React, Node.js and PostgreSQL.",
-    "I like projects with real users and real problems: campus maintenance, cybersecurity, plant care. Several have won or placed at national-level showcases and hackathons.",
-    "At Colab Platforms I ship LMS, assessment and AI marketplace modules to 700+ users: payments, OTP auth, AI chatbots and all.",
+    "I'm a fourth-year B.Tech IT student at VCET, Mumbai, and a Full Stack Developer Intern at Colab Platforms, building web platforms with Next.js, React, Node.js and PostgreSQL.",
+    "At Colab Platforms I've worked on an LMS serving 700+ users, a Sales CRM, an HRMS, an AI-powered spiritual guidance platform and an AI marketplace, covering business workflows, role-based access, payments, automation and RAG-based AI.",
+    "Outside work, I build projects around real problems like cybersecurity and campus maintenance, including KavachX and FixMate, which won and placed runner-up at VCET's national-level product showcase.",
   ],
   stats: [
     { value: 700, suffix: "+", label: "platform users served" },
@@ -24,13 +24,14 @@ export const profile = {
     degree: "B.Tech in Information Technology",
     period: "Aug 2023 – Present",
     place: "Mumbai, Maharashtra",
-    note: "Current CGPA: 8.84 (Third Year)",
+    note: "CGPA: 8.84 (Third Year)",
   },
   experience: [
     {
       role: "Full Stack Developer Intern",
       company: "Colab Platforms",
       period: "Jun 2026 – Present",
+      website: "https://avatarindia.com",
       stack: ["Next.js", "React", "TypeScript", "Node.js", "Express", "PostgreSQL", "Prisma", "LangChain", "Redux", "Git"],
       points: [
         "Developed and maintained production-grade web platforms serving 700+ users across frontend, backend, databases and third-party integrations.",
@@ -39,6 +40,12 @@ export const profile = {
         "Integrated Cashfree and Razorpay payment gateways and Google Sheets automation for user and registration data.",
         "Integrated an AI chatbot using LangChain and added API rate limiting for security, reliability and resource control.",
         "Contributed to production deployment, debugging and optimization across API, database, auth, payment and frontend issues.",
+      ],
+      projects: [
+        { name: "Sales CRM", summary: "Lead assignment, tracking and follow-ups with role-based access for Admins, Managers and Salespeople." },
+        { name: "HRMS", summary: "Attendance with IP restrictions, productivity tracking, tasks, leave, salary and internal chat." },
+        { name: "MyBhagya", summary: "AI Guru using RAG and vector search over the Bhagavad Gita and other texts, plus astrology calculations." },
+        { name: "AI Marketplace", summary: "Vendors list AI tools and buyers discover them, with Admin and Super Admin roles." },
       ],
     },
   ],
