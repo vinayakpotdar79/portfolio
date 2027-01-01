@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { profile } from "@/data/profile";
+import { WorldButton } from "./WorldButton";
 import { HoverLetters, Magnetic } from "./Fx";
 import { GithubIcon, LeetcodeIcon, LinkedinIcon } from "./Icons";
 
@@ -87,8 +88,9 @@ export default function Hero() {
           transition={{ delay: 1.2 }}
           className="pointer-events-auto mt-7 flex flex-wrap items-center gap-3 font-mono text-sm"
         >
+          <span className="mb-2 block w-full"><WorldButton /></span>
           <Magnetic>
-            <a href="#projects" className="block rounded-full bg-accent px-6 py-3 font-medium text-black transition hover:shadow-[0_0_30px_var(--accent)]">
+            <a href="#projects" className="glass block rounded-full px-6 py-3 transition hover:border-accent/60">
               View projects →
             </a>
           </Magnetic>

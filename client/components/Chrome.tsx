@@ -94,7 +94,7 @@ const LOG = [
   "[ ok ] mounting /dev/portfolio",
   "[ ok ] loading three.js renderer",
   "[ ok ] hydrating react@19",
-  "[ ok ] compiling projects (6)",
+  "[ ok ] compiling projects (5)",
   `[ ok ] welcome, visitor. booting ${profile.name.toLowerCase().replace(" ", "-")}-os`,
 ];
 
@@ -235,7 +235,7 @@ export function Nav() {
     <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-4">
       {/* Desktop / tablet */}
       <nav className="glass hidden items-center gap-1 rounded-full px-2 py-1.5 font-mono text-xs md:flex">
-        <a href="#top" className="px-3 py-1.5 text-accent">~/vp</a>
+        <a href="/world" className="rounded-full bg-accent px-3 py-1.5 font-medium text-black">Enter the 3D world</a>
         {LINKS.map((l) => (
           <a
             key={l}
@@ -273,7 +273,7 @@ export function Nav() {
 
       {/* Mobile */}
       <nav className="glass flex w-full items-center justify-between rounded-full px-2 py-1.5 font-mono text-xs md:hidden">
-        <a href="#top" onClick={() => setOpen(false)} className="px-3 py-1.5 text-accent">~/vp</a>
+        <a href="/world" className="rounded-full bg-accent px-3 py-1.5 font-medium text-black">3D world</a>
         <div className="flex items-center gap-1">
           <button
             onClick={() => window.dispatchEvent(new Event("toggle-terminal"))}

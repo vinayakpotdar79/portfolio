@@ -17,7 +17,10 @@ const setAccent = (a: string) => {
 
 type Cmd = { label: string; run: () => void };
 
+const enterWorld = () => window.location.assign("/world");
+
 const COMMANDS: Cmd[] = [
+  { label: "Enter the 3D world", run: enterWorld },
   ...["about", "skills", "projects", "contact"].map((s) => ({ label: `Go to ${s}`, run: () => goto(s) })),
   ...projects.map((p) => ({ label: `Open project: ${p.title}`, run: () => openProject(p.slug) })),
   { label: "Accent: cyan", run: () => setAccent("cyan") },
@@ -152,10 +155,13 @@ function Terminal() {
     const out: string[] = [`$ ${raw}`];
     switch (cmd) {
       case "help":
-        out.push("help  whoami  projects  open <slug>(Kavachx)   goto <section>  accent <cyan|green|pink|violet>  sudo hire-me  clear  exit");
+        out.push("help  whoami  world  projects  open <slug>(Kavachx)   goto <section>  accent <cyan|green|pink|violet>  sudo hire-me  clear  exit");
         break;
       case "whoami":
         out.push(`${profile.name}, ${profile.role} `, profile.tagline);
+        break;
+      case "world":
+        enterWorld();
         break;
       case "projects":
         projects.forEach((p) => out.push(`${p.slug.padEnd(16)} ${p.tagline}`));

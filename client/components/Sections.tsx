@@ -188,7 +188,7 @@ export function Experience() {
                 </ul>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {e.projects.map((p) => (
-                    <div key={p.name} className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                    <div key={p.name} className="rounded-xl border sm:first:col-span-2 border-white/10 bg-white/[0.03] p-4">
                       <h4 className="font-semibold">{p.name}</h4>
                       <p className="mt-1 text-sm text-muted">{p.summary}</p>
                     </div>
@@ -302,7 +302,11 @@ export function Skills() {
   );
 }
 
-function ScreenshotFrame({ src, alt }: { src?: string; alt: string }) {
+function ScreenshotFrame({ src, scene, alt }: { src?: string; scene?: string; alt: string }) {
+  if (!src && scene)
+    return (
+      <Image src={scene} alt={alt.replace(/ screenshot.*/, "'s landmark in the 3D world")} width={1280} height={800} sizes="(min-width: 1024px) 370px, 92vw" className="aspect-[16/10.4] w-full rounded-xl object-cover" />
+    );
   return (
     <div className="overflow-hidden rounded-xl border border-white/10 bg-black/40">
       <div className="flex items-center gap-1.5 border-b border-white/5 px-3 py-2">
@@ -316,7 +320,7 @@ function ScreenshotFrame({ src, alt }: { src?: string; alt: string }) {
         <img src={src} alt={alt} className="aspect-video w-full object-cover object-top" />
       ) : (
         <div className="grid aspect-video place-items-center bg-[repeating-linear-gradient(45deg,transparent,transparent_10px,rgba(255,255,255,0.02)_10px,rgba(255,255,255,0.02)_20px)] font-mono text-xs text-muted">
-          screenshot pending
+          {alt.replace(" screenshot", "")}
         </div>
       )}
     </div>
@@ -349,7 +353,7 @@ function Card({ p, idx, onOpen }: { p: Project; idx: number; onOpen: () => void 
         data-hover
         className="glass spot group block w-full rounded-2xl p-4 text-left transition-[transform,border-color] duration-200 hover:border-accent/50"
       >
-        <ScreenshotFrame src={p.screenshots[0]} alt={`${p.title} screenshot`} />
+        <ScreenshotFrame src={p.screenshots[0]} scene={p.scene} alt={`${p.title} screenshot`} />
         <div className="flex items-start justify-between gap-3 px-1 pt-4">
           <h3 className="text-xl font-semibold">{p.title}</h3>
           <span className="font-mono text-xs text-accent opacity-0 transition group-hover:opacity-100">open →</span>
@@ -363,6 +367,9 @@ function Card({ p, idx, onOpen }: { p: Project; idx: number; onOpen: () => void 
           ))}
         </div>
       </button>
+      <a href={`/world#${p.slug}`} className="mt-3 inline-flex min-h-11 items-center px-5 font-medium text-accent underline decoration-accent/40 underline-offset-4 transition hover:decoration-accent">
+        See {p.title} in the 3D world
+      </a>
     </motion.div>
   );
 }
@@ -410,7 +417,7 @@ function Modal({ p, onClose }: { p: Project; onClose: () => void }) {
             </div>
 
             <div>
-              <ScreenshotFrame src={p.screenshots[shot]} alt={`${p.title} screenshot ${shot + 1}`} />
+              <ScreenshotFrame src={p.screenshots[shot]} scene={p.scene} alt={`${p.title} screenshot ${shot + 1}`} />
               {p.screenshots.length > 1 && (
                 <div className="mt-3 flex gap-2">
                   {p.screenshots.map((_, i) => (
