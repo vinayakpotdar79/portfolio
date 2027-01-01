@@ -2,23 +2,51 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useAnimate, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
 import { profile } from "@/data/profile";
 import { projects, type Project } from "@/data/projects";
 import { CountUp, Scramble } from "./Fx";
+import { find } from "@/lib/secrets";
 import * as sfx from "@/lib/sfx";
 import { GithubIcon, LeetcodeIcon, LinkedinIcon, MailIcon } from "./Icons";
 
-function Window({ title, children, className = "" }: { title: string; children: React.ReactNode; className?: string }) {
+/** A window whose three dots really work: fall, fold, bounce. */
+function Window({ title, children, className = "", onClose }: { title: string; children: React.ReactNode; className?: string; onClose?: () => void }) {
+  const [scope, play] = useAnimate<HTMLDivElement>();
+  const [folded, setFolded] = useState(false);
+  const busy = useRef(false);
+  const fall = async () => {
+    if (onClose) return onClose();
+    if (busy.current) return;
+    busy.current = true;
+    find("window");
+    sfx.whoosh(false);
+    await play(scope.current, { rotate: [0, -3, 5], y: [0, -12, 420], opacity: [1, 1, 0] }, { duration: 0.75, ease: "easeIn" });
+    await play(scope.current, { rotate: 0, y: -50 }, { duration: 0 });
+    await play(scope.current, { y: 0, opacity: 1 }, { type: "spring", stiffness: 210, damping: 15, delay: 0.25 });
+    busy.current = false;
+  };
+  const fold = () => {
+    setFolded((f) => !f);
+    find("window");
+  };
+  const bounce = () => {
+    play(scope.current, { scale: [1, 1.025, 0.99, 1], rotate: [0, 0.6, -0.4, 0] }, { duration: 0.5 });
+    find("window");
+  };
+  const dot = "group/dot -mx-[3px] grid h-7 w-6 place-items-center";
+  const face = "h-2.5 w-2.5 rounded-full transition-transform duration-200 group-hover/dot:scale-150";
   return (
-    <div className={`glass spot overflow-hidden rounded-2xl ${className}`}>
-      <div className="flex items-center gap-2 border-b border-white/5 px-4 py-2.5">
-        <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
-        <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
-        <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
-        <span className="ml-3 font-mono text-xs text-muted">{title}</span>
+    <div ref={scope} className={`glass spot overflow-hidden rounded-2xl ${className}`}>
+      <div className="flex items-center gap-1 border-b border-white/5 px-3 py-1">
+        <button type="button" onClick={fall} aria-label={`Close ${title}`} className={dot}><span className={`${face} bg-[#ff5f57]`} /></button>
+        <button type="button" onClick={fold} aria-label={`${folded ? "Unfold" : "Fold"} ${title}`} aria-expanded={!folded} className={dot}><span className={`${face} bg-[#febc2e]`} /></button>
+        <button type="button" onClick={bounce} aria-label={`Bounce ${title}`} className={dot}><span className={`${face} bg-[#28c840]`} /></button>
+        <span className="ml-2 font-mono text-xs text-muted">{title}</span>
       </div>
-      {children}
+      <div className={`grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${folded ? "grid-rows-[0fr]" : "grid-rows-[1fr]"}`}>
+        <div inert={folded} className="min-h-0 overflow-hidden">{children}</div>
+      </div>
     </div>
   );
 }
@@ -48,6 +76,7 @@ function Heading({ n, title }: { n: string; title: string }) {
 
 function Portrait() {
   const ref = useRef<HTMLDivElement>(null);
+  const [back, setBack] = useState(false);
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
   const rotateX = useSpring(useTransform(my, [-0.5, 0.5], [8, -8]), { stiffness: 150, damping: 18 });
@@ -75,11 +104,12 @@ function Portrait() {
         ref={ref}
         onPointerMove={onMove}
         onPointerLeave={reset}
-        style={{ rotateX, rotateY }}
+        style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
         data-hover
         className="group relative rounded-2xl bg-gradient-to-br from-accent/70 via-accent/10 to-accent2/70 p-px shadow-[0_30px_80px_-20px_color-mix(in_srgb,var(--accent)_45%,transparent)]"
       >
-        <div className="glass overflow-hidden rounded-2xl">
+        <div className={`flip ${back ? "flipped" : ""}`}>
+        <div className="flip-face glass overflow-hidden rounded-2xl" aria-hidden={back}>
           <div className="flex items-center gap-2 border-b border-white/5 px-4 py-2.5">
             <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
             <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
@@ -108,6 +138,25 @@ function Portrait() {
             </div>
           </div>
         </div>
+        <div className="flip-face flip-back glass flex flex-col justify-between overflow-hidden rounded-2xl !bg-[#0b0f1a] p-7" aria-hidden={!back}>
+          <p className="text-4xl font-semibold leading-none tracking-tight">{profile.name}</p>
+          <dl className="space-y-4">
+            {[["Right now", `${profile.experience[0].role}, ${profile.experience[0].company}`], ["Studying", profile.education.degree], ["Builds with", `${profile.skills.length} tools and counting`], ["Best result", profile.achievements[0].title]].map(([k, v]) => (
+              <div key={k} className="border-t border-accent/25 pt-3"><dt className="text-sm text-accent">{k}</dt><dd className="font-semibold">{v}</dd></div>
+            ))}
+          </dl>
+        </div>
+        </div>
+        <button
+          type="button"
+          aria-label={back ? "Show the photo" : "Turn the photo over"}
+          onClick={() => {
+            setBack((b) => !b);
+            sfx.whoosh(!back);
+            find("card");
+          }}
+          className="absolute inset-0 rounded-2xl"
+        />
       </motion.div>
     </motion.div>
   );
@@ -153,10 +202,17 @@ export function About() {
 
 export function Experience() {
   const edu = profile.education;
+  const rail = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: rail, offset: ["start 65%", "end 65%"] });
+  const grow = useSpring(scrollYProgress, { stiffness: 140, damping: 30 });
+  const tip = useTransform(grow, (v) => `${v * 100}%`);
   return (
     <section id="experience" className="mx-auto max-w-6xl px-6 py-12 md:py-16">
       <Heading n="02" title="Experience" />
-      <div className="relative space-y-6 border-l border-accent/30 pl-6 md:pl-8">
+      <div ref={rail} className="relative space-y-6 border-l border-accent/20 pl-6 md:pl-8">
+        {/* the line fills as you read */}
+        <motion.span aria-hidden style={{ scaleY: grow }} className="absolute -left-px top-0 !mt-0 h-full w-[2px] origin-top bg-gradient-to-b from-accent to-accent2" />
+        <motion.span aria-hidden style={{ top: tip }} className="absolute -left-[5px] z-[1] !mt-0 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-white shadow-[0_0_18px_5px_var(--accent)]" />
         {profile.experience.map((e) => (
           <motion.div
             key={e.company}
@@ -180,15 +236,15 @@ export function Experience() {
                 </div>
                 <ul className="space-y-2 text-fg/90">
                   {e.points.map((pt) => (
-                    <li key={pt} className="flex gap-2">
-                      <span className="text-accent">▹</span>
+                    <li key={pt} className="group/li flex gap-2">
+                      <span className="text-accent transition-transform duration-300 group-hover/li:translate-x-1">▹</span>
                       {pt}
                     </li>
                   ))}
                 </ul>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {e.projects.map((p) => (
-                    <div key={p.name} className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                    <div key={p.name} className="spot rounded-xl border border-white/10 bg-white/[0.03] p-4 transition duration-300 hover:-translate-y-1 hover:border-accent/50 sm:first:col-span-2">
                       <h4 className="font-semibold">{p.name}</h4>
                       <p className="mt-1 text-sm text-muted">{p.summary}</p>
                     </div>
@@ -244,10 +300,10 @@ export function Awards() {
             viewport={{ once: true }}
             transition={{ delay: i * 0.1 }}
             whileHover={{ y: -6 }}
-            className="glass spot rounded-2xl p-6"
+            className="glass spot shine group rounded-2xl p-6"
           >
             <div className="flex items-center justify-between font-mono text-xs text-muted">
-              <span className="text-accent">★ {i === 0 ? "1st place" : i === 1 ? "runner-up" : "top 10"}</span>
+              <span className="text-accent"><span className="inline-block transition-transform duration-700 group-hover:rotate-[216deg] group-hover:scale-150">★</span> {i === 0 ? "1st place" : i === 1 ? "runner-up" : "top 10"}</span>
               <span>{a.year}</span>
             </div>
             <h3 className="mt-3 text-lg font-semibold">{a.title}</h3>
@@ -258,13 +314,48 @@ export function Awards() {
       <p className="mb-3 mt-10 font-mono text-xs uppercase tracking-widest text-accent">Certifications</p>
       <div className="grid gap-3 md:grid-cols-2">
         {profile.certifications.map((c) => (
-          <div key={c.title} className="glass flex items-center justify-between gap-3 rounded-xl px-4 py-3">
+          <div key={c.title} className="glass spot flex items-center justify-between gap-3 rounded-xl px-4 py-3 transition duration-300 hover:translate-x-1.5">
             <span className="text-sm">{c.title}</span>
             <span className="shrink-0 font-mono text-xs text-muted">{c.by}</span>
           </div>
         ))}
       </div>
     </section>
+  );
+}
+
+const inProjects = (skill: string) => {
+  const tag = skill === "Tailwind CSS" ? "Tailwind" : skill;
+  return { tag, n: projects.filter((p) => p.stack.includes(tag)).length };
+};
+
+/** A skill used in a project takes you to those projects. */
+function Skill({ name, i }: { name: string; i: number }) {
+  const { tag, n } = inProjects(name);
+  const look = "rounded-lg border border-accent/30 bg-accent/10 px-4 py-2 font-mono text-sm text-accent";
+  const move = {
+    initial: { opacity: 0, y: 14, scale: 0.8 },
+    whileInView: { opacity: 1, y: 0, scale: 1 },
+    viewport: { once: true },
+    transition: { delay: i * 0.07, type: "spring", damping: 14 },
+    whileHover: { scale: 1.12, rotate: -3, y: -3 },
+    whileTap: { scale: 0.92 },
+  } as const;
+  if (!n) return <motion.span data-hover {...move} className={look}>{name}</motion.span>;
+  return (
+    <motion.button
+      type="button"
+      {...move}
+      title={`See ${n} project${n > 1 ? "s" : ""} with ${name}`}
+      onClick={() => {
+        window.dispatchEvent(new CustomEvent("filter-projects", { detail: tag }));
+        document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
+      }}
+      className={`${look} flex items-center gap-2 hover:border-accent`}
+    >
+      {name}
+      <span className="rounded-full bg-accent/20 px-1.5 text-xs">{n}</span>
+    </motion.button>
   );
 }
 
@@ -280,19 +371,7 @@ export function Skills() {
               {profile.skills
                 .filter((s) => s.group === g)
                 .map((s, i) => (
-                  <motion.span
-                    key={s.name}
-                    data-hover
-                    initial={{ opacity: 0, y: 14, scale: 0.8 }}
-                    whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: i * 0.07, type: "spring", damping: 14 }}
-                    whileHover={{ scale: 1.12, rotate: -3, y: -3 }}
-                    whileTap={{ scale: 0.92 }}
-                    className="rounded-lg border border-accent/30 bg-accent/10 px-4 py-2 font-mono text-sm text-accent"
-                  >
-                    {s.name}
-                  </motion.span>
+                  <Skill key={s.name} name={s.name} i={i} />
                 ))}
             </div>
           </Window>
@@ -302,7 +381,11 @@ export function Skills() {
   );
 }
 
-function ScreenshotFrame({ src, alt }: { src?: string; alt: string }) {
+function ScreenshotFrame({ src, scene, alt }: { src?: string; scene?: string; alt: string }) {
+  if (!src && scene)
+    return (
+      <Image src={scene} alt={alt.replace(/ screenshot.*/, "'s landmark in the 3D world")} width={1280} height={800} sizes="(min-width: 1024px) 370px, 92vw" className="aspect-[16/10.4] w-full rounded-xl object-cover" />
+    );
   return (
     <div className="overflow-hidden rounded-xl border border-white/10 bg-black/40">
       <div className="flex items-center gap-1.5 border-b border-white/5 px-3 py-2">
@@ -316,7 +399,7 @@ function ScreenshotFrame({ src, alt }: { src?: string; alt: string }) {
         <img src={src} alt={alt} className="aspect-video w-full object-cover object-top" />
       ) : (
         <div className="grid aspect-video place-items-center bg-[repeating-linear-gradient(45deg,transparent,transparent_10px,rgba(255,255,255,0.02)_10px,rgba(255,255,255,0.02)_20px)] font-mono text-xs text-muted">
-          screenshot pending
+          {alt.replace(" screenshot", "")}
         </div>
       )}
     </div>
@@ -336,10 +419,11 @@ function Card({ p, idx, onOpen }: { p: Project; idx: number; onOpen: () => void 
   const reset = () => ref.current && (ref.current.style.transform = "");
   return (
     <motion.div
+      layout="position"
       initial={{ opacity: 0, y: 40 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
-      transition={{ delay: (idx % 3) * 0.1, duration: 0.5 }}
+      transition={{ delay: (idx % 3) * 0.1, duration: 0.5, layout: { type: "spring", stiffness: 260, damping: 28 } }}
     >
       <button
         ref={ref}
@@ -349,7 +433,7 @@ function Card({ p, idx, onOpen }: { p: Project; idx: number; onOpen: () => void 
         data-hover
         className="glass spot group block w-full rounded-2xl p-4 text-left transition-[transform,border-color] duration-200 hover:border-accent/50"
       >
-        <ScreenshotFrame src={p.screenshots[0]} alt={`${p.title} screenshot`} />
+        <ScreenshotFrame src={p.screenshots[0]} scene={p.scene} alt={`${p.title} screenshot`} />
         <div className="flex items-start justify-between gap-3 px-1 pt-4">
           <h3 className="text-xl font-semibold">{p.title}</h3>
           <span className="font-mono text-xs text-accent opacity-0 transition group-hover:opacity-100">open →</span>
@@ -363,6 +447,9 @@ function Card({ p, idx, onOpen }: { p: Project; idx: number; onOpen: () => void 
           ))}
         </div>
       </button>
+      <a href={`/world#${p.slug}`} className="mt-3 inline-flex min-h-11 items-center px-5 font-medium text-accent underline decoration-accent/40 underline-offset-4 transition hover:decoration-accent">
+        See {p.title} in the 3D world
+      </a>
     </motion.div>
   );
 }
@@ -397,7 +484,7 @@ function Modal({ p, onClose }: { p: Project; onClose: () => void }) {
         onClick={(e) => e.stopPropagation()}
         className="my-auto w-full max-w-3xl"
       >
-        <Window title={`~/projects/${p.slug}`} className="!bg-[#0b0f1a]">
+        <Window title={`~/projects/${p.slug}`} className="!bg-[#0b0f1a]" onClose={onClose}>
           <div className="max-h-[80vh] space-y-6 overflow-y-auto p-6" data-lenis-prevent>
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -410,7 +497,7 @@ function Modal({ p, onClose }: { p: Project; onClose: () => void }) {
             </div>
 
             <div>
-              <ScreenshotFrame src={p.screenshots[shot]} alt={`${p.title} screenshot ${shot + 1}`} />
+              <ScreenshotFrame src={p.screenshots[shot]} scene={p.scene} alt={`${p.title} screenshot ${shot + 1}`} />
               {p.screenshots.length > 1 && (
                 <div className="mt-3 flex gap-2">
                   {p.screenshots.map((_, i) => (
@@ -475,8 +562,13 @@ export function Projects() {
       const slug = (e as CustomEvent<string>).detail;
       setOpen(projects.find((p) => p.slug === slug) ?? null);
     };
+    const pick = (e: Event) => setFilter((e as CustomEvent<string>).detail);
     window.addEventListener("open-project", h);
-    return () => window.removeEventListener("open-project", h);
+    window.addEventListener("filter-projects", pick);
+    return () => {
+      window.removeEventListener("open-project", h);
+      window.removeEventListener("filter-projects", pick);
+    };
   }, []);
 
   return (
@@ -487,11 +579,13 @@ export function Projects() {
           <button
             key={t}
             onClick={() => setFilter(t)}
-            className={`rounded-full border px-3 py-1.5 transition ${
-              filter === t ? "border-accent bg-accent/15 text-accent" : "border-white/10 text-muted hover:text-fg"
+            aria-pressed={filter === t}
+            className={`relative rounded-full border px-3 py-1.5 transition-colors ${
+              filter === t ? "border-accent text-accent" : "border-white/10 text-muted hover:text-fg"
             }`}
           >
-            {t}
+            {filter === t && <motion.span layoutId="filter-pill" className="absolute inset-0 rounded-full bg-accent/20" transition={{ type: "spring", stiffness: 380, damping: 30 }} />}
+            <span className="relative">{t}</span>
           </button>
         ))}
       </div>
@@ -571,16 +665,16 @@ export function Contact() {
         <Window title="send-message.sh" className="md:col-span-3">
           <form onSubmit={send} className="space-y-4 p-6">
             <div className="grid gap-4 sm:grid-cols-2">
-              <label className="block space-y-1.5 font-mono text-xs text-muted">
+              <label className="block space-y-1.5 font-mono text-xs text-muted transition-colors focus-within:text-accent">
                 name
                 <input required value={form.name} onChange={set("name")} placeholder="Your name" className={field} />
               </label>
-              <label className="block space-y-1.5 font-mono text-xs text-muted">
+              <label className="block space-y-1.5 font-mono text-xs text-muted transition-colors focus-within:text-accent">
                 email
                 <input required type="email" value={form.email} onChange={set("email")} placeholder="you@example.com" className={field} />
               </label>
             </div>
-            <label className="block space-y-1.5 font-mono text-xs text-muted">
+            <label className="block space-y-1.5 font-mono text-xs text-muted transition-colors focus-within:text-accent">
               message
               <textarea required rows={6} value={form.message} onChange={set("message")} placeholder="Tell me what you're building..." className={`${field} resize-none`} />
             </label>
@@ -588,9 +682,20 @@ export function Contact() {
               type="submit"
               disabled={status === "sending"}
               data-hover
-              className="rounded-full border border-accent/50 bg-accent/15 px-6 py-2.5 font-mono text-sm text-accent transition hover:bg-accent/25"
+              className="group relative flex items-center gap-2.5 rounded-full border border-accent/50 bg-accent/15 px-6 py-2.5 font-mono text-sm text-accent transition hover:bg-accent/25 active:scale-95"
             >
-              {status === "sending" ? "$ sending..." : " send message"}
+              {status === "sending" ? "$ sending..." : "send message"}
+              {/* the plane leaves when the message does */}
+              <motion.svg
+                aria-hidden
+                viewBox="0 0 24 24"
+                className="h-4 w-4"
+                fill="currentColor"
+                animate={status === "sent" ? { x: [0, -8, 420], y: [0, 4, -190], rotate: [0, 8, -14], opacity: [1, 1, 0] } : status === "sending" ? { x: [0, 3, 0], y: [0, -2, 0] } : { x: 0, y: 0, rotate: 0, opacity: 1 }}
+                transition={status === "sent" ? { duration: 1.1, ease: "easeIn", times: [0, 0.2, 1] } : status === "sending" ? { duration: 0.5, repeat: Infinity } : { duration: 0.3 }}
+              >
+                <path d="M2 21 23 12 2 3v7l14 2-14 2z" />
+              </motion.svg>
             </button>
             {status === "sent" && (
               <p role="status" className="font-mono text-sm text-[#28c840]">
@@ -607,7 +712,7 @@ export function Contact() {
       </div>
       <p className="mt-10 text-center font-mono text-xs text-muted">
         Press <kbd className="rounded border border-white/15 px-1.5">Ctrl K</kbd> for the command palette or{" "}
-        <kbd className="rounded border border-white/15 px-1.5">`</kbd> for the terminal
+        <kbd className="rounded border border-white/15 px-1.5">`</kbd> for the terminal. Six things are hidden on this page.
       </p>
     </section>
   );

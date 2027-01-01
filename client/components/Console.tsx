@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { profile } from "@/data/profile";
+import { find, sail, SECRETS } from "@/lib/secrets";
 import { projects } from "@/data/projects";
 
 const goto = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
@@ -17,7 +18,10 @@ const setAccent = (a: string) => {
 
 type Cmd = { label: string; run: () => void };
 
+const enterWorld = () => window.location.assign("/world");
+
 const COMMANDS: Cmd[] = [
+  { label: "Enter the 3D world", run: enterWorld },
   ...["about", "skills", "projects", "contact"].map((s) => ({ label: `Go to ${s}`, run: () => goto(s) })),
   ...projects.map((p) => ({ label: `Open project: ${p.title}`, run: () => openProject(p.slug) })),
   { label: "Accent: cyan", run: () => setAccent("cyan") },
@@ -152,10 +156,13 @@ function Terminal() {
     const out: string[] = [`$ ${raw}`];
     switch (cmd) {
       case "help":
-        out.push("help  whoami  projects  open <slug>(Kavachx)   goto <section>  accent <cyan|green|pink|violet>  sudo hire-me  clear  exit");
+        out.push("help  whoami  world  projects  open <slug>(Kavachx)   goto <section>  accent <cyan|green|pink|violet>  sudo hire-me  secrets  clear  exit");
         break;
       case "whoami":
         out.push(`${profile.name}, ${profile.role} `, profile.tagline);
+        break;
+      case "world":
+        enterWorld();
         break;
       case "projects":
         projects.forEach((p) => out.push(`${p.slug.padEnd(16)} ${p.tagline}`));
@@ -176,6 +183,15 @@ function Terminal() {
       case "sudo":
         out.push(args.join(" ") === "hire-me" ? `Permission granted. Emailing ${profile.email} ...` : "permission denied");
         if (args.join(" ") === "hire-me") window.location.href = `mailto:${profile.email}`;
+        break;
+      case "secrets":
+        SECRETS.forEach((s) => out.push(`?  ${s.hint}`));
+        break;
+      case "sail":
+      case "float":
+        out.push("Anchors up.");
+        sail(5);
+        find("sail");
         break;
       case "clear":
         setLines([]);

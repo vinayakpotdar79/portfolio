@@ -2,8 +2,11 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
+import { useRef } from "react";
 import { motion } from "framer-motion";
 import { profile } from "@/data/profile";
+import { WorldButton } from "./WorldButton";
+import { find, sparks, waveName } from "@/lib/secrets";
 import { HoverLetters, Magnetic } from "./Fx";
 import { GithubIcon, LeetcodeIcon, LinkedinIcon } from "./Icons";
 
@@ -20,6 +23,7 @@ const HeroScene = dynamic(() => import("./HeroScene"), {
 
 export default function Hero() {
   const [first, last] = profile.name.split(" ");
+  const taps = useRef(0);
   return (
     <section id="top" className="relative h-[100svh] min-h-[620px] overflow-hidden">
       <div className="grid-bg absolute inset-0 opacity-60" />
@@ -54,7 +58,19 @@ export default function Hero() {
           </a>
           <div>
             <p className="font-mono text-sm text-muted">
-              <span className="inline-block origin-[70%_70%] animate-[wave_2.4s_ease-in-out_infinite]">👋</span> hi, i&apos;m
+              <motion.button
+                type="button"
+                aria-label="Wave back"
+                whileTap={{ scale: 1.7, rotate: 24 }}
+                onClick={(e) => {
+                  const r = e.currentTarget.getBoundingClientRect();
+                  sparks(r.left + r.width / 2, r.top + r.height / 2, 12, 46);
+                  find("wave");
+                }}
+                className="-m-2 inline-block p-2"
+              >
+                <span className="inline-block origin-[70%_70%] animate-[wave_2.4s_ease-in-out_infinite]">👋</span>
+              </motion.button> hi, i&apos;m
             </p>
             <span className="mt-1 inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 font-mono text-xs text-accent">
               <span className="relative flex h-2 w-2">
@@ -66,10 +82,16 @@ export default function Hero() {
           </div>
         </motion.div>
 
-        <h1 className="pointer-events-auto w-fit overflow-hidden text-6xl font-semibold leading-[1.02] tracking-tight md:text-9xl">
+        <h1
+          onClick={() => {
+            if (++taps.current % 5) return;
+            waveName();
+            find("name");
+          }}
+          className="pointer-events-auto w-fit overflow-hidden text-6xl font-semibold leading-[1.02] tracking-tight md:text-9xl">
           <HoverLetters text={first} />
           <br />
-          <HoverLetters text={last} className="text-gradient" />
+          <HoverLetters text={last} gradient />
         </h1>
 
         <motion.p
@@ -87,8 +109,9 @@ export default function Hero() {
           transition={{ delay: 1.2 }}
           className="pointer-events-auto mt-7 flex flex-wrap items-center gap-3 font-mono text-sm"
         >
+          <span className="mb-2 block w-full"><WorldButton /></span>
           <Magnetic>
-            <a href="#projects" className="block rounded-full bg-accent px-6 py-3 font-medium text-black transition hover:shadow-[0_0_30px_var(--accent)]">
+            <a href="#projects" className="glass block rounded-full px-6 py-3 transition hover:border-accent/60">
               View projects →
             </a>
           </Magnetic>

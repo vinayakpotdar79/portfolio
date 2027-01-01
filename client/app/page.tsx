@@ -4,10 +4,12 @@ import { Ambient, Boot, Cursor, Nav, ProgressBar, SmoothScroll, SoundFx } from "
 import Footer from "@/components/Footer";
 import Console from "@/components/Console";
 import { Marquee } from "@/components/Fx";
+import Secrets, { Calm } from "@/components/Secrets";
 import { profile } from "@/data/profile";
 
 export default function Home() {
   return (
+    <Calm>
     <main>
       <SmoothScroll />
       <ProgressBar />
@@ -26,6 +28,8 @@ export default function Home() {
       <Awards />
       <Contact />
       <Footer />
+      <Secrets />
     </main>
+    </Calm>
   );
 }

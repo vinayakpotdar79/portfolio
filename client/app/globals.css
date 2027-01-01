@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant touch (@media (pointer: coarse));
 
 :root {
   --bg: #0e1117;
@@ -18,6 +19,8 @@
 [data-accent="green"] { --accent: #4ade80; --accent2: #22d3ee; }
 [data-accent="pink"] { --accent: #f472b6; --accent2: #fb923c; }
 [data-accent="violet"] { --accent: #a78bfa; --accent2: #22d3ee; }
+
+[data-accent="gold"] { --accent: #ffc861; --accent2: #ff9f7a; }
 
 @theme inline {
   --color-bg: var(--bg);
@@ -64,7 +67,7 @@ html { background: var(--bg); scroll-behavior: auto; }
 .blob-a { width: 700px; height: 700px; background: radial-gradient(closest-side, var(--accent), transparent); top: 20%; left: -15%; animation: drift 18s ease-in-out infinite alternate; }
 .blob-b { width: 660px; height: 660px; background: radial-gradient(closest-side, var(--accent2), transparent); top: 50%; right: -15%; animation: drift 22s ease-in-out infinite alternate-reverse; }
 @keyframes drift { to { transform: translate(80px, -60px) scale(1.2); } }
-main > section, main > div:not(.fixed):not(.blob) { position: relative; z-index: 1; }
+main > section, main > div:not(.fixed):not(.blob):not(.world) { position: relative; z-index: 1; }
 
 body {
   color: var(--fg);
@@ -117,3 +120,100 @@ body {
 
 ::-webkit-scrollbar { width: 8px; }
 ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 8px; }
+
+/* ---------- small hidden things ---------- */
+.spark { position: fixed; z-index: 99; width: 12px; height: 2px; margin: -1px 0 0; border-radius: 2px; background: var(--accent2); transform-origin: 0 50%; pointer-events: none; }
+.fleet { position: fixed; left: -100px; z-index: 54; pointer-events: none; filter: drop-shadow(0 6px 14px rgb(139 157 255 / 0.5)); }
+.fleet svg, .bob svg { display: block; }
+.bob { animation: bob 3.2s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes bob { 0%, 100% { transform: rotate(-5deg) translateY(1px); } 50% { transform: rotate(5deg) translateY(-3px); } }
+.water { animation: water 9s linear infinite; }
+@keyframes water { to { transform: translateX(-10%); } }
+.group:hover .top-arrow { animation: hop 0.6s ease infinite alternate; }
+@keyframes hop { to { transform: translateY(-5px); } }
+.flip { position: relative; transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+.flipped { transform: rotateY(180deg); }
+.flip-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip-back { position: absolute; inset: 0; transform: rotateY(180deg); }
+.shine { overflow: hidden; }
+.shine > h3::after { content: ""; position: absolute; inset: 0 auto 0 -60%; width: 40%; background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.14), transparent); transform: skewX(-18deg); pointer-events: none; }
+.shine:hover > h3::after { left: 130%; transition: left 0.8s ease; }
+
+/* ---------- the way into the world ---------- */
+/* the button grows into the world, and shrinks back on return */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(world) { animation-duration: 0.7s; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+  ::view-transition-old(world), ::view-transition-new(world) { height: 100%; object-fit: cover; }
+}
+.portal-btn {
+  view-transition-name: world; position: relative; isolation: isolate; display: flex; align-items: center; justify-content: space-between; gap: 2rem; overflow: hidden;
+  width: min(23rem, 100%); min-height: 5.75rem; padding: 1rem 1.5rem; border-radius: 1.5rem; color: #fff;
+  box-shadow: 0 0 0 2px #c4a8ff, 0 0 44px rgb(139 157 255 / 0.5); transition: box-shadow 0.3s, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.portal-btn:hover { transform: translateY(-3px); box-shadow: 0 0 0 3px #fff, 0 0 70px rgb(139 157 255 / 0.8); }
+.portal-btn::before { content: ""; position: absolute; inset: 0; z-index: 1; background: rgb(28 20 70 / 0.5); }
+.portal-btn > img { z-index: 0; }
+.portal-btn > span, .portal-btn > svg { z-index: 2; }
+.portal-btn:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+
+/* ---------- the world ---------- */
+.world { view-transition-name: world; position: fixed; inset: 0; overflow: hidden; background: #35307e; color: #fff; overscroll-behavior: none; }
+.world canvas { touch-action: none; cursor: grab; }
+.world canvas:active { cursor: grabbing; }
+.world header button, .world header a, .world .pill, .world nav { pointer-events: auto; }
+.world-veil {
+  position: absolute; inset: 0; pointer-events: none; transition: opacity 0.42s ease;
+  background: linear-gradient(#35307e, #a564b4 44%, #f0a9c6 50%, #8d57a8 56%, #221c52);
+}
+.hud-shade { position: absolute; inset: -9rem 0 0; background: linear-gradient(to top, rgb(12 16 38 / 0.72), rgb(12 16 38 / 0.34) 50%, transparent); }
+.hud-link { min-height: 2.75rem; display: inline-flex; align-items: center; font-weight: 600; text-shadow: 0 1px 12px rgb(12 16 38 / 0.55); }
+.hud-link:hover { text-decoration: underline; text-underline-offset: 0.35em; text-decoration-thickness: 2px; }
+.pill {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 3.1rem; padding: 0.6rem 1.7rem;
+  border-radius: 99px; background: #fff; color: #171a2b; font-weight: 700; font-size: 1.05rem; transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pill:hover:not(:disabled) { transform: scale(1.045); }
+.pill:active { transform: scale(0.97); }
+.pull { display: inline-block; pointer-events: auto; transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+.guide { pointer-events: auto; width: min(34rem, 100%); padding: 1rem 1.3rem; border-radius: 1.4rem; background: rgb(23 20 58 / 0.82); color: #fff; }
+.keycap {
+  display: inline-grid; place-items: center; height: 2.75rem; border-radius: 0.6rem; background: #fff; color: #171a2b; font: inherit; font-weight: 700;
+  box-shadow: 0 5px 0 #a9a3cf; transition: transform 0.12s, box-shadow 0.12s, background 0.2s;
+}
+.keycap[data-on] { transform: translateY(4px); box-shadow: 0 1px 0 #4f9e66; background: #9df2b0; }
+.compass { pointer-events: auto; display: flex; flex-direction: column; align-items: center; gap: 0.35rem; color: #fff; text-align: center; text-shadow: 0 1px 10px rgb(12 16 38 / 0.7); transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+.compass:hover { transform: scale(1.06); }
+.tick { stroke-dasharray: 1; animation: tick 0.5s ease 0.2s backwards; }
+@keyframes tick { from { stroke-dashoffset: 1; } }
+.jump { pointer-events: auto; touch-action: none; user-select: none; width: 5.5rem; height: 5.5rem; border-radius: 99px; background: #fff; color: #171a2b; font-weight: 700; font-size: 1.1rem; transition: transform 0.1s; }
+.jump:active { transform: scale(0.9); }
+.settings { margin: 5.5rem 1.5rem auto auto; width: min(25rem, calc(100vw - 2rem)); border-radius: 1.4rem; background: #fbf8f5; color: #171a2b; }
+.settings::backdrop { background: transparent; }
+.settings[open] { animation: veil-in 0.25s ease; }
+.chip { min-height: 2.75rem; padding: 0 1.05rem; border-radius: 99px; font-weight: 600; box-shadow: inset 0 0 0 1.5px #6c7085; transition: background 0.2s, transform 0.15s; }
+.chip:hover { background: #ece7f4; }
+.chip:active { transform: scale(0.95); }
+.chip[aria-pressed="true"]:not(:only-child) { background: #3a2f86; color: #fff; box-shadow: none; }
+.pill-dark { background: #171a2b; color: #fff; }
+.pill-line { background: transparent; box-shadow: inset 0 0 0 2px #171a2b; }
+.world :focus-visible { outline: 3px solid #ffd27d; outline-offset: 3px; }
+.panel :focus-visible { outline-color: #c2410c; }
+.places { width: 100vw; height: 100dvh; max-width: none; max-height: none; background: rgb(12 16 38 / 0.9); color: #fff; overflow-y: auto; }
+.places[open] { animation: veil-in 0.3s ease; }
+@keyframes veil-in { from { opacity: 0; } }
+.panel {
+  margin: 0 0 0 auto; width: min(36rem, 100vw); height: 100dvh; max-height: none; max-width: none; overflow-y: auto; overscroll-behavior: contain;
+  background: #fbf8f5; color: #171a2b; font-size: 1.0625rem; line-height: 1.55;
+}
+.panel::backdrop { background: rgb(12 16 38 / 0.18); }
+.panel[open] { animation: panel-in 0.55s cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes panel-in { from { transform: translateX(100%); } }
+.panel-body h3 { margin: 2rem 0 0.6rem; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.015em; }
+.ink-link { text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1.5px; }
+.ink-link:hover { text-decoration-thickness: 3px; }
+.input { display: block; width: 100%; margin-top: 0.35rem; padding: 0.7rem 0.9rem; border: 1.5px solid #6c7085; border-radius: 0.6rem; background: #fff; font-weight: 400; }
+@media (max-width: 767px) {
+  .panel { margin-top: auto; height: 82dvh; border-radius: 1.4rem 1.4rem 0 0; }
+  @keyframes panel-in { from { transform: translateY(100%); } }
+}
