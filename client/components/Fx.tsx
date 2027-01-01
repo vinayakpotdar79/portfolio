@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { animate, motion, useInView, useMotionValue, useSpring } from "framer-motion";
+import { animate, motion, useInView, useMotionValue, useScroll, useSpring, useTransform, useVelocity } from "framer-motion";
 
 const GLYPHS = "!<>-_\\/[]{}=+*^?#01";
 
@@ -81,8 +81,12 @@ export function CountUp({ to, suffix = "", decimals = 0 }: { to: number; suffix?
 
 export function Marquee({ items }: { items: string[] }) {
   const row = [...items, ...items];
+  // leans with the speed of the scroll
+  const { scrollY } = useScroll();
+  const skewX = useSpring(useTransform(useVelocity(scrollY), [-2500, 2500], [14, -14]), { stiffness: 180, damping: 24 });
   return (
     <div className="relative overflow-hidden border-y border-white/5 py-4 [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)]">
+      <motion.div style={{ skewX }}>
       <div className="marquee flex w-max gap-10 font-mono text-sm text-muted">
         {row.map((t, i) => (
           <span key={i} className="flex items-center gap-10 whitespace-nowrap">
@@ -91,18 +95,22 @@ export function Marquee({ items }: { items: string[] }) {
           </span>
         ))}
       </div>
+      </motion.div>
     </div>
   );
 }
 
 /** Splits text into letters that lift on hover. */
-export function HoverLetters({ text, className }: { text: string; className?: string }) {
+export function HoverLetters({ text, className, gradient = false }: { text: string; className?: string; gradient?: boolean }) {
   return (
     <span className={className} aria-label={text}>
       {text.split("").map((c, i) => (
         <motion.span
           key={i}
           aria-hidden
+          data-letter
+          // one colour per letter: clipped gradient text vanishes while it moves
+          style={gradient ? { color: `color-mix(in srgb, var(--accent2) ${Math.round((i / Math.max(1, text.length - 1)) * 100)}%, var(--accent))` } : undefined}
           initial={{ y: "100%", opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.3 + i * 0.05, type: "spring", damping: 16 }}
