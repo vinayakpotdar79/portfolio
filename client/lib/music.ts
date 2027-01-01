@@ -44,15 +44,15 @@ function write() {
   if (next > c.currentTime + 1.5) return;
   const soft = c.createBiquadFilter();
   soft.type = "lowpass";
-  soft.frequency.setValueAtTime(420, next);
-  soft.frequency.linearRampToValueAtTime(1100, next + BAR * 0.5);
-  soft.frequency.linearRampToValueAtTime(420, next + BAR * 1.3);
+  soft.frequency.setValueAtTime(700, next);
+  soft.frequency.linearRampToValueAtTime(2000, next + BAR * 0.5);
+  soft.frequency.linearRampToValueAtTime(700, next + BAR * 1.3);
   soft.connect(out);
   const chord = CHORDS[bar % CHORDS.length];
-  chord.forEach((n) => voice(c, soft, hz(n + root), next, BAR * 1.35, 0.035, BAR * 0.4, "triangle"));
+  chord.forEach((n) => voice(c, soft, hz(n + root), next, BAR * 1.35, 0.045, BAR * 0.4, "triangle"));
   voice(c, out, hz(chord[0] + root - 12), next, BAR * 1.2, 0.05, BAR * 0.3, "sine");
   for (let i = 0; i < 4; i++)
-    if (Math.random() < 0.62) voice(c, out, hz(SCALE[Math.floor(Math.random() * SCALE.length)] + root), next + (i + Math.random() * 0.1) * (BAR / 4), 1.9, 0.014, 0.01, "sine");
+    if (Math.random() < 0.62) voice(c, out, hz(SCALE[Math.floor(Math.random() * SCALE.length)] + root), next + (i + Math.random() * 0.1) * (BAR / 4), 1.9, 0.026, 0.01, "sine");
   next += BAR;
   bar++;
 }

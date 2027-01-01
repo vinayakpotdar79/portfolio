@@ -143,8 +143,12 @@ export type CameraName = keyof typeof CAMERAS;
 export const SKIES = { sunset: 0, lavender: 0.3, night: 0.58, sunrise: 1 } as const;
 export type SkyName = keyof typeof SKIES;
 
-export type Saved = { zoom: number; sky: SkyName; guided: boolean; done: StopId[]; boats: number[]; finale: boolean };
-const FRESH: Saved = { zoom: CAMERAS.close, sky: "lavender", guided: false, done: [], boats: [], finale: false };
+/** How far the quiet source sounds are lifted. */
+export const VOLUMES = { low: 1.6, normal: 3.4, loud: 5.5 } as const;
+export type VolumeName = keyof typeof VOLUMES;
+
+export type Saved = { volume: VolumeName; zoom: number; sky: SkyName; guided: boolean; done: StopId[]; boats: number[]; finale: boolean };
+const FRESH: Saved = { volume: "normal", zoom: CAMERAS.close, sky: "lavender", guided: false, done: [], boats: [], finale: false };
 const KEY = "mirror-sea";
 const saved = store<Saved>(FRESH, (v) => {
   try {
@@ -161,6 +165,7 @@ export function loadSaved() {
     const v = JSON.parse(localStorage.getItem(KEY) ?? "{}") as Partial<Saved>;
     const ids = new Set(STOPS.map((s) => s.id));
     saved.set({
+      volume: v.volume && v.volume in VOLUMES ? v.volume : FRESH.volume,
       zoom: typeof v.zoom === "number" ? THREE.MathUtils.clamp(v.zoom, 3.6, 15) : FRESH.zoom,
       sky: v.sky && v.sky in SKIES ? v.sky : FRESH.sky,
       guided: !!v.guided,

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import * as sfx from "@/lib/sfx";
-import { cameraName, CAMERAS, resetProgress, setSaved, SKIES, useSaved, type CameraName, type SkyName } from "./state";
+import { cameraName, CAMERAS, resetProgress, setSaved, SKIES, useSaved, type CameraName, type SkyName, type VolumeName, VOLUMES } from "./state";
 
 const soundSub = (f: () => void) => {
   window.addEventListener("soundchange", f);
@@ -39,13 +39,14 @@ function Choice<T extends string>({ label, value, options, onPick }: { label: st
 
 export default function Settings({ onClose }: { onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const { zoom, sky, done, boats } = useSaved();
+  const { volume, zoom, sky, done, boats } = useSaved();
   useEffect(() => ref.current?.showModal(), []);
   return (
     <dialog ref={ref} aria-label="Settings" onClose={onClose} onClick={(e) => e.target === e.currentTarget && onClose()} className="settings">
       <div className="space-y-6 p-6">
         <Choice<CameraName> label="Camera" value={cameraName(zoom)} options={Object.keys(CAMERAS) as CameraName[]} onPick={(c) => setSaved({ zoom: CAMERAS[c] })} />
         <Choice<SkyName> label="Sky" value={sky} options={Object.keys(SKIES) as SkyName[]} onPick={(s) => setSaved({ sky: s })} />
+        <Choice<VolumeName> label="Volume" value={volume} options={Object.keys(VOLUMES) as VolumeName[]} onPick={(v) => setSaved({ volume: v })} />
         <div className="flex flex-wrap gap-2">
           <Sound className="chip" />
           <button className="chip" onClick={() => { setSaved({ guided: false }); onClose(); }}>Show the controls again</button>

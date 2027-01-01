@@ -5,6 +5,7 @@
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let enabled = true;
+let loudness = 1;
 let lastTick = 0;
 
 try {
@@ -22,8 +23,15 @@ function ac(): AudioContext | null {
     if (!Ctor) return null;
     ctx = new Ctor();
     master = ctx.createGain();
-    master.gain.value = 1;
-    master.connect(ctx.destination);
+    master.gain.value = loudness;
+    // catches the peaks when many sounds land together
+    const limit = ctx.createDynamicsCompressor();
+    limit.threshold.value = -6;
+    limit.knee.value = 4;
+    limit.ratio.value = 16;
+    limit.attack.value = 0.003;
+    limit.release.value = 0.2;
+    master.connect(limit).connect(ctx.destination);
   }
   return ctx.state === "running" ? ctx : null;
 }
@@ -33,6 +41,12 @@ export function unlockAudio() {
   if (!enabled || typeof window === "undefined") return;
   if (!ctx) ac();
   ctx?.resume();
+}
+
+/** Overall level. The portfolio page stays at 1, the 3D world asks for more. */
+export function setLoudness(k: number) {
+  loudness = k;
+  if (ctx && master) master.gain.setTargetAtTime(k, ctx.currentTime, 0.08);
 }
 
 export const sfxEnabled = () => enabled;

@@ -11,7 +11,7 @@ import Guide from "./Guide";
 import Panel from "./Panel";
 import { act, CHAT, fx, PLAYS, PROJECTS, start, advance } from "./play/rules";
 import Settings, { Sound } from "./Settings";
-import { arrive, cameraName, cycleCamera, getGame, getView, jump, loadSaved, setGame, setSaved, setView, STOPS, stopIndex, travel, useGame, useSaved, useView, world, type Stop } from "./state";
+import { arrive, cameraName, cycleCamera, getGame, getView, jump, loadSaved, setGame, setSaved, setView, STOPS, stopIndex, travel, useGame, useSaved, useView, VOLUMES, world, type Stop } from "./state";
 
 const Stage = dynamic(() => import("./Stage"), { ssr: false });
 
@@ -284,6 +284,8 @@ export default function World() {
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, []);
+
+  useEffect(() => sfx.setLoudness(VOLUMES[saved.volume]), [saved.volume]);
 
   useEffect(() => {
     if (!view.started) return;
