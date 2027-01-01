@@ -10,12 +10,15 @@ export type Project = {
   stars?: number;
   /** Put files in /public/shots and list paths here, e.g. "/shots/kavachx-1.png" */
   screenshots: string[];
+  /** The landmark in the 3D world, shown until there is a real screenshot. */
+  scene?: string;
+  /** true keeps a project in this file but off the site until its copy is real. */
+  hidden?: boolean;
 };
 
 const gh = (r: string) => `https://github.com/vinayakpotdar79/${r}`;
 
-// Descriptions marked (draft) were written from repo metadata, so review and refine them.
-export const projects: Project[] = [
+const all: Project[] = [
   {
     slug: "kavachx",
     title: "KavachX",
@@ -32,7 +35,7 @@ export const projects: Project[] = [
     repo: gh("kavachX"),
     live: "https://bitwin-init-india-next.vercel.app",
     stars: 2,
-    screenshots: [],
+    screenshots: ["/shots/kavachx.jpg"],
   },
   {
     slug: "fixmate",
@@ -48,7 +51,7 @@ export const projects: Project[] = [
     stack: ["React", "Node.js", "Express", "PostgreSQL", "Passport.js"],
     repo: gh("FixMate-college"),
     live: "https://fix-mate-college.vercel.app",
-    screenshots: [],
+    screenshots: ["/shots/fixmate.jpg"],
   },
   {
     slug: "plant-care-ai",
@@ -63,10 +66,11 @@ export const projects: Project[] = [
     stack: ["React", "Express", "MongoDB", "AI/ML APIs"],
     repo: gh("Plant-Care-Assistant-AI"),
     live: "https://plant-care-assistant-ai.vercel.app",
-    screenshots: [],
+    screenshots: ["/shots/plant-care-ai.jpg"],
   },
   {
     slug: "lablens",
+    hidden: true,
     title: "LabLens",
     tagline: "A TypeScript hackathon build (repo: SummerHacks). (draft)",
     problem: "Built during SummerHacks. Replace with the real problem statement. (draft)",
@@ -77,6 +81,7 @@ export const projects: Project[] = [
   },
   {
     slug: "kheti-buddy",
+    scene: "/world/kheti-buddy.jpg",
     title: "Kheti Buddy",
     tagline: "Smart crop recommendation and price prediction.",
     problem:
@@ -88,6 +93,7 @@ export const projects: Project[] = [
   },
   {
     slug: "chitchat",
+    scene: "/world/chitchat.jpg",
     title: "ChitChat",
     tagline: "Full-stack real-time chat application.",
     problem: "Live one-to-one messaging with presence, so you can see who is online.",
@@ -101,3 +107,5 @@ export const projects: Project[] = [
     screenshots: [],
   },
 ];
+
+export const projects = all.filter((p) => !p.hidden);

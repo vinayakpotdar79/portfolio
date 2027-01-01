@@ -42,6 +42,7 @@ export const profile = {
         "Contributed to production deployment, debugging and optimization across API, database, auth, payment and frontend issues.",
       ],
       projects: [
+        { name: "Avatar LMS", summary: "Learning platform for 700+ users with assessment and internship modules, OTP sign-in, enrollment and online payments." },
         { name: "Sales CRM", summary: "Lead assignment, tracking and follow-ups with role-based access for Admins, Managers and Salespeople." },
         { name: "HRMS", summary: "Attendance with IP restrictions, productivity tracking, tasks, leave, salary and internal chat." },
         { name: "MyBhagya", summary: "AI Guru using RAG and vector search over the Bhagavad Gita and other texts, plus astrology calculations." },
