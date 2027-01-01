@@ -1,0 +1,2 @@
+traveller.glb: "Adventurer" by Quaternius (CC0), trimmed and recoloured.
+name.json, label.ttf: Red Hat Display (SIL Open Font License 1.1).
