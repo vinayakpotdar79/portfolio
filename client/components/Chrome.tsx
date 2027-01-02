@@ -81,10 +81,10 @@ export function Cursor() {
   }, []);
   return (
     <>
-      <div ref={dot} className="pointer-events-none fixed left-0 top-0 z-[100] h-1.5 w-1.5 rounded-full bg-accent" />
+      <div ref={dot} className="touch:hidden pointer-events-none fixed left-0 top-0 z-[100] h-1.5 w-1.5 rounded-full bg-accent" />
       <div
         ref={ring}
-        className="pointer-events-none fixed left-0 top-0 z-[100] h-8 w-8 rounded-full border border-accent/60 transition-[scale] duration-200"
+        className="touch:hidden pointer-events-none fixed left-0 top-0 z-[100] h-8 w-8 rounded-full border border-accent/60 transition-[scale] duration-200"
       />
     </>
   );
