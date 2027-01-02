@@ -88,9 +88,8 @@ export function Sky({ low }: { low: boolean }) {
   );
 }
 
-export function Sea({ low }: { low: boolean }) {
+export function Sea({ res }: { res: number }) {
   const { size } = useThree();
-  const res = low ? 512 : 720;
   const aspect = size.width / size.height;
   const sea = useMemo(() => {
     const r = new Reflector(new THREE.PlaneGeometry(1400, 1400), {
